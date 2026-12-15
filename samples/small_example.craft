@@ -1,0 +1,40 @@
+// small_example.craft - compact program used for the report walkthrough
+block Sword {
+    int baseDmg;
+    int bonus;
+};
+
+entity Steve {
+    int hp;
+    craft heal(int amt) {
+        hp = hp + amt;
+        drop hp;
+    }
+};
+
+craft swordDamage(int base, int bonus) {
+    drop base + bonus * 2;
+}
+
+craft main() {
+    Sword iron;
+    Steve p;
+    int waves[2];
+    int i = 0;
+    int unused = 7 * 6;          // dead store
+    int dmg = 2 * 3;             // constant folding
+    say(dmg * 2 + 1);            // constant propagation -> print 13
+    iron.bonus = 1;
+    p.hp = 10;
+    while (i < 2) {
+        waves[i] = swordDamage(dmg, iron.bonus);
+        hit(waves[i]);
+        i = i + 1;
+    }
+    if (p.heal(5) >= 15) {
+        say(p.hp);
+    } else {
+        eat();
+    }
+    drop 0;
+}

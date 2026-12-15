@@ -1,0 +1,45 @@
+// error_tests.craft - every line marked ERR must be reported by the semantic analyzer.
+// (Lexical and syntax error demos are in lex_error.craft and syntax_error.craft,
+//  because those phases stop at the first problem.)
+
+block Sword {
+    int dmg;
+    int dmg;                      // ERR duplicate member
+};
+
+entity Steve {
+    int hp;
+    craft heal(int amt) {
+        hp = hp + amt;
+        drop hp;
+    }
+};
+
+int score;
+int score;                        // ERR duplicate global
+
+craft attack(int a, int b) {
+    drop a + b;
+}
+
+craft main() {
+    Sword iron;
+    Steve p;
+    Zombie z;                     // ERR unknown type
+    int arr[3];
+    int x = 5;
+    int x;                        // ERR duplicate local
+
+    y = 10;                       // ERR undeclared variable
+    x = attack(1);                // ERR wrong argument count
+    x = p.heal(1, 2);             // ERR wrong argument count (method)
+    x[0] = 3;                     // ERR indexing a non-array
+    arr[5] = 1;                   // ERR constant index out of bounds
+    x = iron.sharpness;           // ERR invalid member access
+    x = iron.swing();             // ERR block has no methods
+    x = arr + 1;                  // ERR type mismatch: array used as int
+    p = 4;                        // ERR type mismatch: assigning to an instance
+    x = jump(2);                  // ERR undeclared function
+    x = x(2);                     // ERR calling a variable
+    drop 0;
+}

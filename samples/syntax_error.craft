@@ -1,0 +1,8 @@
+// syntax_error.craft - the LALR(1) parser rejects malformed programs
+craft main() {
+    int hp = 20;
+    while (hp > 0) {
+        hp = hp - 5       // missing ';'
+    }
+    drop 0;
+}

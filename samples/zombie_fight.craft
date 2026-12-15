@@ -1,0 +1,92 @@
+// zombie_fight.craft - CraftC main demo
+// Steve fights two waves of zombies. Uses every CraftC feature:
+// block (struct), entity (class + methods), craft (functions), int arrays,
+// if/else, while, + - * /, all six comparisons, drop, say and the 5 actions.
+
+block Sword {
+    int baseDmg;
+    int bonus;
+};
+
+entity Steve {
+    int hp;
+    int food;
+
+    craft needsFood() {
+        if (food < 8) {
+            drop 1;
+        }
+        drop 0;
+    }
+
+    craft takeHit(int dmg) {
+        zombieHit(dmg);
+        hp = hp - dmg;
+        drop hp;
+    }
+
+    craft refuel() {
+        eat();
+        food = 20;
+        hp = hp + 4;
+        drop food;
+    }
+};
+
+int kills;
+
+craft swordDamage(int base, int bonus) {
+    drop base + bonus * 2;
+}
+
+craft main() {
+    Sword iron;
+    Steve p;
+    int waveHP[2];
+    int wave = 0;
+    int dmg = 0;
+    int steps = 0;
+    int unused = 7 * 6;          // never read again: removed by Dead Code Elimination
+    int approach = 2 * 3 / 3;    // folded to 2 at compile time
+
+    iron.baseDmg = 4;
+    iron.bonus = 1;
+    p.hp = 20;
+    p.food = 20;
+    waveHP[0] = 20;
+    waveHP[1] = 20;
+
+    while (wave < 2) {
+        steps = 0;
+        while (steps != approach) {      // walk up to the zombie
+            move(1);
+            steps = steps + 1;
+        }
+        dmg = swordDamage(iron.baseDmg, iron.bonus);
+        while (waveHP[wave] > 0) {
+            hit(dmg);
+            useStamina();
+            p.food = p.food - 4;
+            waveHP[wave] = waveHP[wave] - dmg;
+            if (waveHP[wave] <= 0) {
+                kills = kills + 1;
+                say(kills);
+            } else {
+                say(waveHP[wave]);
+                p.takeHit(3);            // zombie counterattacks
+            }
+            if (p.needsFood() == 1) {
+                p.refuel();
+            }
+        }
+        iron.bonus = iron.bonus + 1;     // sword upgrade after every wave
+        wave = wave + 1;
+    }
+
+    say(p.hp);
+    say(p.food / 2 - -1);
+    if (p.hp >= 1) {
+        drop 0;
+    }
+    drop 1;
+}

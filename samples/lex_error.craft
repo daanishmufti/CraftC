@@ -1,0 +1,7 @@
+// lex_error.craft - the lexer reports illegal characters with their line numbers
+craft main() {
+    int gold = 5 $ 3;     // '$' is not a CraftC character
+    int t1 = 2;           // 't1' is reserved for compiler temporaries
+    say(gold # 2);        // '#' is illegal too
+    drop 0;
+}
