@@ -20,7 +20,10 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 function Get-Java21Plus {
     $sysJava = Get-Command java -ErrorAction SilentlyContinue
     if ($sysJava) {
-        $verOut = & $sysJava.Source -version 2>&1 | Out-String
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        $verOut = (& $sysJava.Source -version 2>&1 | ForEach-Object { $_.ToString() }) -join "`n"
+        $ErrorActionPreference = $prevEap
         if ($verOut -match 'version "(\d+)') {
             $major = [int]$Matches[1]
             if ($major -ge 21) { return $sysJava.Source }
@@ -30,7 +33,11 @@ function Get-Java21Plus {
     if ($portable) { return $portable.FullName }
 
     Write-Host '[CraftC] Java 21+ not found. Downloading portable Eclipse Temurin Java 21 (~48 MB)...' -ForegroundColor Green
-    & curl.exe -fSL -A "Mozilla/5.0" -o jre.zip 'https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jre/hotspot/normal/eclipse'
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & curl.exe -fsSL -A "Mozilla/5.0" -o jre.zip 'https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jre/hotspot/normal/eclipse'
+    $ErrorActionPreference = $prevEap
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to download portable Java 21.' }
     Expand-Archive jre.zip -DestinationPath jre -Force
     Remove-Item jre.zip -Force
     return (Get-ChildItem -Path .\jre -Recurse -Filter 'java.exe' | Select-Object -First 1).FullName
@@ -55,7 +62,11 @@ if (-not (Test-Path $jarFile)) {
     $expectedSha = $verMeta.downloads.server.sha1.ToUpper()
 
     Write-Host "[CraftC] Downloading Minecraft $targetId server.jar (~52 MB) via curl..." -ForegroundColor Green
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     & curl.exe -fL --progress-bar -o $jarFile $serverUrl
+    $ErrorActionPreference = $prevEap
+    if ($LASTEXITCODE -ne 0) { throw "Failed to download Minecraft $targetId server.jar." }
     $actualSha = (Get-FileHash $jarFile -Algorithm SHA1).Hash.ToUpper()
     if ($actualSha -ne $expectedSha) {
         Remove-Item $jarFile -Force
