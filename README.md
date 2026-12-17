@@ -107,7 +107,8 @@ precedence : unary -  >  * /  >  + -  >  comparisons (non-assoc)
 1. Get a Vanilla Java `server.jar` (**1.19.4 or newer**, needed for `/damage`) and set these in `server.properties`:
    `enable-rcon=true`, `rcon.port=25575`, `rcon.password=craftc123`, `white-list=false`
    (new servers turn the whitelist on), and `online-mode=false` only if you use an offline launcher
-   Shortcut on Windows: run `mc_server/start_server.bat`, which downloads the server and Java on first run.
+   Shortcut on Windows: run `mc_server/start_server.bat`, which downloads the server and Java on first run,
+   accepts the Minecraft EULA and sets the RCON settings above for you.
 2. Start the server, join `localhost` from the Minecraft client and face an open area.
 3. Click **Run in Minecraft** in the GUI, or run `python minecraft/mc_bridge.py build/out.exe`.
 

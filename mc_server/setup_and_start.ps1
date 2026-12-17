@@ -1,5 +1,6 @@
 # CraftC demo server: downloads Minecraft 26.4 server + Java 25 (first run only), installs the
-# Python packages CraftC needs, then starts the server with RCON on port 25575.
+# Python packages CraftC needs, accepts the Minecraft EULA, turns RCON on (port 25575, password
+# craftc123, as minecraft/mc_bridge.py expects) and starts the server.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'          # makes Invoke-WebRequest much faster
 Set-Location $PSScriptRoot
@@ -23,6 +24,26 @@ if (-not $java) {
 Write-Host 'Installing CraftC Python packages (ply, mcrcon)...' -ForegroundColor Green
 $py = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
 & $py -m pip install --quiet ply mcrcon
+
+# The server will not start until the EULA is accepted.
+Write-Host 'Accepting the Minecraft EULA (https://aka.ms/MinecraftEULA): running this server means you agree to it.' -ForegroundColor Yellow
+Set-Content eula.txt 'eula=true' -Encoding ASCII
+
+# Settings the CraftC bridge needs. Other lines in server.properties are kept, and the server
+# adds its defaults for everything else on the first start.
+$need = [ordered]@{
+    'enable-rcon'   = 'true'
+    'rcon.port'     = '25575'
+    'rcon.password' = 'craftc123'
+    'white-list'    = 'false'
+    'motd'          = 'CraftC demo server'
+}
+$props = @()
+if (Test-Path server.properties) {
+    $props = @(Get-Content server.properties | Where-Object { $need.Keys -notcontains ($_ -split '=', 2)[0] })
+}
+$props += @($need.Keys | ForEach-Object { "$_=$($need[$_])" })
+Set-Content server.properties $props -Encoding ASCII
 
 Write-Host "Starting Minecraft server with $($java.FullName)" -ForegroundColor Green
 Write-Host 'Wait for "RCON running on 0.0.0.0:25575", then join localhost in Minecraft 26.4.' -ForegroundColor Yellow
