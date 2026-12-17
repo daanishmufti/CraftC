@@ -270,14 +270,14 @@ class MCCodeGen:
         out.append('tellraw @a ' + json.dumps(msg, separators=(',', ':')))
 
     def emit_action(self, out, tag, val, fn_name, locals_set):
-        at = 'execute as @p at @p run '
-        respawn = f'{at}execute unless entity @e[type=zombie,distance=..12] run summon minecraft:zombie ^ ^ ^5.5 {{NoAI:1b,PersistenceRequired:1b}}'
+        at = 'execute as @p at @p rotated ~ 0 run '
+        respawn = f'{at}execute unless entity @e[type=zombie,distance=..12] run summon minecraft:zombie ^ ^1 ^5.5 {{NoAI:1b,PersistenceRequired:1b}}'
         if tag == 'MOVE':
             steps = max(1, min(int(val), 10)) if is_num(val) else 1
             out.append(respawn)
             for _ in range(steps):
-                out.append(at + 'tp @s ^ ^ ^1.5')
-            out.append('tellraw @a [{"text":"[CraftC] ","color":"green"},{"text":"> MOVE 1 -> tp @s ^ ^ ^1.5","color":"white"}]')
+                out.append(at + 'tp @s ^ ^0.25 ^1.5')
+            out.append('tellraw @a [{"text":"[CraftC] ","color":"green"},{"text":"> MOVE 1 -> tp @s ^ ^0.25 ^1.5","color":"white"}]')
         elif tag == 'HIT':
             dmg = int(val) if is_num(val) else 6
             out.append(respawn)
@@ -317,18 +317,19 @@ class MCCodeGen:
         ]
         arena += [f'kill @e[type=minecraft:{m}]' for m in HOSTILE]
         arena += [
-            'execute at @p run fill ~-7 ~-1 ~-7 ~7 ~-1 ~7 minecraft:stone_bricks',
-            'execute at @p run fill ~-7 ~ ~-7 ~7 ~3 ~7 minecraft:air',
-            'execute at @p run fill ~-7 ~ ~-7 ~7 ~2 ~-7 minecraft:obsidian',
-            'execute at @p run fill ~-7 ~ ~7 ~7 ~2 ~7 minecraft:obsidian',
-            'execute at @p run fill ~-7 ~ ~-7 ~-7 ~2 ~7 minecraft:obsidian',
-            'execute at @p run fill ~7 ~ ~-7 ~7 ~2 ~7 minecraft:obsidian',
-            'execute at @p run setblock ~-6 ~1 ~-6 minecraft:torch',
-            'execute at @p run setblock ~6 ~1 ~-6 minecraft:torch',
-            'execute at @p run setblock ~-6 ~1 ~6 minecraft:torch',
-            'execute at @p run setblock ~6 ~1 ~6 minecraft:torch',
-            'execute at @p run setblock ~ ~1 ~-6 minecraft:torch',
-            'execute at @p run setblock ~ ~1 ~6 minecraft:torch',
+            'execute at @p run fill ~-11 ~-1 ~-11 ~11 ~-1 ~11 minecraft:stone_bricks',
+            'execute at @p run fill ~-10 ~ ~-10 ~10 ~5 ~10 minecraft:air',
+            'execute at @p run fill ~-11 ~ ~-11 ~11 ~2 ~-11 minecraft:obsidian',
+            'execute at @p run fill ~-11 ~ ~11 ~11 ~2 ~11 minecraft:obsidian',
+            'execute at @p run fill ~-11 ~ ~-11 ~-11 ~2 ~11 minecraft:obsidian',
+            'execute at @p run fill ~11 ~ ~-11 ~11 ~2 ~11 minecraft:obsidian',
+            'execute at @p run setblock ~-10 ~1 ~-10 minecraft:torch',
+            'execute at @p run setblock ~10 ~1 ~-10 minecraft:torch',
+            'execute at @p run setblock ~-10 ~1 ~10 minecraft:torch',
+            'execute at @p run setblock ~10 ~1 ~10 minecraft:torch',
+            'execute at @p run setblock ~ ~1 ~-10 minecraft:torch',
+            'execute at @p run setblock ~ ~1 ~10 minecraft:torch',
+            'execute as @p at @p rotated ~ 0 run tp @s ~ ~1 ~ ~ 0',
             'item replace entity @p hotbar.0 with minecraft:iron_sword',
             'item replace entity @p hotbar.1 with minecraft:cooked_beef 16',
             'effect give @p minecraft:instant_health 1 10 true',
@@ -345,7 +346,7 @@ class MCCodeGen:
             'bossbar set craftc:zombie_hp value 20',
             'bossbar set craftc:zombie_hp color red',
             'bossbar set craftc:zombie_hp players @a',
-            'execute as @p at @p run summon minecraft:zombie ^ ^ ^5.5 {NoAI:1b,PersistenceRequired:1b}',
+            'execute as @p at @p rotated ~ 0 run summon minecraft:zombie ^ ^1 ^5.5 {NoAI:1b,PersistenceRequired:1b}',
         ]
         self.files['setup_arena'] = arena
 

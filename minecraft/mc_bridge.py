@@ -21,9 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcon_client import RconClient, RconError  # noqa: E402
 
-AT = 'execute as @p at @p run '
-ZOMBIE = 'minecraft:zombie ^ ^ ^5.5 {NoAI:1b,PersistenceRequired:1b}'
-RESPAWN = f'execute as @p at @p unless entity @e[type=zombie,distance=..12] run summon {ZOMBIE}'
+AT = 'execute as @p at @p rotated ~ 0 run '
+ZOMBIE = 'minecraft:zombie ^ ^1 ^5.5 {NoAI:1b,PersistenceRequired:1b}'
+RESPAWN = f'execute as @p at @p rotated ~ 0 unless entity @e[type=zombie,distance=..12] run summon {ZOMBIE}'
 HOSTILE = ['zombie', 'husk', 'drowned', 'zombie_villager', 'skeleton', 'stray', 'bogged', 'creeper',
            'spider', 'cave_spider', 'enderman', 'witch', 'slime', 'phantom']
 
@@ -45,26 +45,27 @@ def build_setup_commands(build_arena=True):
     cmds.append('kill @e[type=minecraft:item]')
     if build_arena:
         cmds += [
-            'execute at @p run fill ~-8 ~-1 ~-8 ~8 ~-1 ~8 minecraft:stone_bricks',
-            'execute at @p run fill ~-7 ~ ~-7 ~7 ~4 ~7 minecraft:air',
-            'execute at @p run fill ~-8 ~ ~-8 ~8 ~2 ~-8 minecraft:obsidian',
-            'execute at @p run fill ~-8 ~ ~8 ~8 ~2 ~8 minecraft:obsidian',
-            'execute at @p run fill ~-8 ~ ~-8 ~-8 ~2 ~8 minecraft:obsidian',
-            'execute at @p run fill ~8 ~ ~-8 ~8 ~2 ~8 minecraft:obsidian',
-            'execute at @p run fill ~-8 ~3 ~-8 ~8 ~3 ~-8 minecraft:stone_brick_slab',
-            'execute at @p run fill ~-8 ~3 ~8 ~8 ~3 ~8 minecraft:stone_brick_slab',
-            'execute at @p run fill ~-8 ~3 ~-8 ~-8 ~3 ~8 minecraft:stone_brick_slab',
-            'execute at @p run fill ~8 ~3 ~-8 ~8 ~3 ~8 minecraft:stone_brick_slab',
-            'execute at @p run setblock ~-7 ~1 ~-7 minecraft:torch',
-            'execute at @p run setblock ~7 ~1 ~-7 minecraft:torch',
-            'execute at @p run setblock ~-7 ~1 ~7 minecraft:torch',
-            'execute at @p run setblock ~7 ~1 ~7 minecraft:torch',
-            'execute at @p run setblock ~ ~1 ~-7 minecraft:torch',
-            'execute at @p run setblock ~ ~1 ~7 minecraft:torch',
-            'execute at @p run setblock ~-7 ~1 ~ minecraft:torch',
-            'execute at @p run setblock ~7 ~1 ~ minecraft:torch',
+            'execute at @p run fill ~-11 ~-1 ~-11 ~11 ~-1 ~11 minecraft:stone_bricks',
+            'execute at @p run fill ~-10 ~ ~-10 ~10 ~5 ~10 minecraft:air',
+            'execute at @p run fill ~-11 ~ ~-11 ~11 ~2 ~-11 minecraft:obsidian',
+            'execute at @p run fill ~-11 ~ ~11 ~11 ~2 ~11 minecraft:obsidian',
+            'execute at @p run fill ~-11 ~ ~-11 ~-11 ~2 ~11 minecraft:obsidian',
+            'execute at @p run fill ~11 ~ ~-11 ~11 ~2 ~11 minecraft:obsidian',
+            'execute at @p run fill ~-11 ~3 ~-11 ~11 ~3 ~-11 minecraft:stone_brick_slab',
+            'execute at @p run fill ~-11 ~3 ~11 ~11 ~3 ~11 minecraft:stone_brick_slab',
+            'execute at @p run fill ~-11 ~3 ~-11 ~-11 ~3 ~11 minecraft:stone_brick_slab',
+            'execute at @p run fill ~11 ~3 ~-11 ~11 ~3 ~11 minecraft:stone_brick_slab',
+            'execute at @p run setblock ~-10 ~1 ~-10 minecraft:torch',
+            'execute at @p run setblock ~10 ~1 ~-10 minecraft:torch',
+            'execute at @p run setblock ~-10 ~1 ~10 minecraft:torch',
+            'execute at @p run setblock ~10 ~1 ~10 minecraft:torch',
+            'execute at @p run setblock ~ ~1 ~-10 minecraft:torch',
+            'execute at @p run setblock ~ ~1 ~10 minecraft:torch',
+            'execute at @p run setblock ~-10 ~1 ~ minecraft:torch',
+            'execute at @p run setblock ~10 ~1 ~ minecraft:torch',
         ]
     cmds += [
+        'execute as @p at @p rotated ~ 0 run tp @s ~ ~1 ~ ~ 0',
         'item replace entity @p hotbar.0 with minecraft:iron_sword',
         'item replace entity @p hotbar.1 with minecraft:cooked_beef 16',
         'effect give @p minecraft:instant_health 1 10 true',
@@ -120,11 +121,13 @@ class VisualState:
             if self.zombie_hp <= 0:
                 self.wave += 1
                 self.zombie_hp = 20
+                # Step back into open center and lift 1 block into the air so player never clips floor/wall
+                cmds.append(AT + 'tp @s ^ ^1 ^-3.0')
                 cmds += self.steve_bar_cmds() + self.zombie_bar_cmds()
             steps = max(1, min(n, 10))
             cmds.append(RESPAWN)
-            cmds += [AT + 'tp @s ^ ^ ^1.5'] * steps
-            cmds.append(tellraw_cmd(f'> MOVE {n} -> tp @s ^ ^ ^1.5'))
+            cmds += [AT + 'tp @s ^ ^0.25 ^1.5'] * steps
+            cmds.append(tellraw_cmd(f'> MOVE {n} -> tp @s ^ ^0.25 ^1.5'))
             return cmds
 
         if tag == 'HIT':
